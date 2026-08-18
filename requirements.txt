@@ -1,0 +1,7 @@
+flask>=3.0
+numpy>=1.26
+Pillow>=10.0
+open_clip_torch>=2.24
+# torch is intentionally not pinned here — install it first with the CUDA build that
+# matches your GPU. For the RTX 5070 (Blackwell) that is cu128:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128

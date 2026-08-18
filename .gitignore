@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+
+# Generated index: thumbnails and embeddings are rebuildable from the paint folder,
+# and the whole thing runs to hundreds of MB.
+data/

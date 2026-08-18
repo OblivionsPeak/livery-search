@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livery Search</title>
+<style>
+  :root {
+    --bg: #0b0d10;
+    --panel: #14181d;
+    --panel-2: #1b2027;
+    --line: #262d36;
+    --text: #e8ecf1;
+    --muted: #8b96a5;
+    --accent: #ff5a1f;
+    --accent-dim: #7a2f14;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.5 ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(11,13,16,.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 20px 12px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+  .brand h1 {
+    margin: 0; font-size: 17px; letter-spacing: .14em;
+    text-transform: uppercase; font-weight: 700;
+  }
+  .brand h1 span { color: var(--accent); }
+  .brand .count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .searchrow { display: flex; gap: 10px; }
+  #q {
+    flex: 1; padding: 11px 14px;
+    background: var(--panel); color: var(--text);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    font-size: 15px; outline: none;
+  }
+  #q:focus { border-color: var(--accent); }
+  #q::placeholder { color: #5d6674; }
+  button {
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 10px 16px; cursor: pointer; font-size: 13px; font-family: inherit;
+  }
+  button:hover { border-color: #3a4553; background: #212831; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #140702; font-weight: 600; }
+  button.primary:hover { background: #ff6f3c; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+  .chip {
+    padding: 5px 11px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel);
+    color: var(--muted); font-size: 12px; white-space: nowrap;
+  }
+  .chip:hover { color: var(--text); border-color: #3a4553; }
+  .chip.on { background: var(--accent-dim); border-color: var(--accent); color: #ffd9c9; }
+  .chips .label { color: #5d6674; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; margin-right: 2px; }
+  select {
+    background: var(--panel); color: var(--text); font-family: inherit;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; font-size: 12px;
+  }
+  main { padding: 18px 20px 60px; }
+  .status { color: var(--muted); font-size: 12px; margin-bottom: 14px; min-height: 18px; }
+  .status b { color: var(--text); font-weight: 600; }
+  .grid {
+    display: grid; gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); overflow: hidden;
+    display: flex; flex-direction: column;
+    transition: border-color .12s, transform .12s;
+  }
+  .card:hover { border-color: #46525f; transform: translateY(-2px); }
+  .thumbwrap {
+    position: relative; aspect-ratio: 1;
+    background: repeating-conic-gradient(#181c22 0% 25%, #12161a 0% 50%) 50%/16px 16px;
+  }
+  .thumbwrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .score {
+    position: absolute; top: 7px; right: 7px;
+    background: rgba(0,0,0,.72); color: var(--accent);
+    padding: 2px 7px; border-radius: 5px;
+    font-size: 11px; font-variant-numeric: tabular-nums; font-weight: 600;
+  }
+  .badge {
+    position: absolute; top: 7px; left: 7px;
+    background: rgba(0,0,0,.72); color: var(--muted);
+    padding: 2px 7px; border-radius: 5px; font-size: 10px;
+    text-transform: uppercase; letter-spacing: .08em;
+  }
+  .meta { padding: 9px 10px 10px; border-top: 1px solid var(--line); }
+  .meta .car { font-size: 12px; font-weight: 600; }
+  .meta .sub {
+    color: var(--muted); font-size: 11px; margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+    display: flex; justify-content: space-between; gap: 6px;
+  }
+  .swatches { display: flex; gap: 3px; margin-top: 7px; }
+  .swatches i {
+    width: 100%; height: 5px; border-radius: 2px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.09);
+  }
+  .cardacts { display: flex; gap: 5px; margin-top: 8px; }
+  .cardacts button { flex: 1; padding: 5px 6px; font-size: 11px; border-radius: 6px; }
+  .empty { color: var(--muted); text-align: center; padding: 70px 20px; }
+  .empty h3 { color: var(--text); margin: 0 0 6px; }
+  .dupgroup {
+    border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 12px; margin-bottom: 12px; background: var(--panel);
+  }
+  .dupgroup h4 { margin: 0 0 10px; font-size: 12px; color: var(--muted); font-weight: 500; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Livery<span>Search</span></h1>
+    <span class="count" id="count">loading…</span>
+  </div>
+  <div class="searchrow">
+    <input id="q" placeholder="matte black with no sponsors&nbsp;&nbsp;·&nbsp;&nbsp;Gulf scheme&nbsp;&nbsp;·&nbsp;&nbsp;neon green and purple&nbsp;&nbsp;·&nbsp;&nbsp;retro Martini stripes" autofocus>
+    <button class="primary" id="go">Search</button>
+    <button id="dupes" title="Find near-identical liveries">Duplicates</button>
+  </div>
+  <div class="chips" id="examples">
+    <span class="label">Try</span>
+  </div>
+  <div class="chips" id="filters">
+    <span class="label">Filter</span>
+    <select id="class"><option value="">All classes</option></select>
+    <select id="car"><option value="">All cars</option></select>
+    <span class="chip" data-kind="">Any</span>
+    <span class="chip" data-kind="car">Personal</span>
+    <span class="chip" data-kind="team">Team</span>
+  </div>
+</header>
+<main>
+  <div class="status" id="status"></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<script>
+const EXAMPLES = [
+  "matte black with no sponsors",
+  "Gulf scheme",
+  "retro Martini stripes",
+  "neon green and purple",
+  "carbon fibre and gold",
+  "white with red accents",
+  "camo pattern",
+  "chrome mirror finish",
+  "pink and pastel",
+  "heavily sponsored busy design",
+];
+
+const $ = (id) => document.getElementById(id);
+const state = { kind: "", car: "", class: "", mode: "browse", source: null };
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+function qs(extra = {}) {
+  const p = new URLSearchParams();
+  if (state.car) p.set("car", state.car);
+  if (state.class) p.set("class", state.class);
+  if (state.kind) p.set("kind", state.kind);
+  for (const [k, v] of Object.entries(extra)) if (v !== null && v !== undefined) p.set(k, v);
+  return p.toString();
+}
+
+function card(item) {
+  const swatches = (item.colors || [])
+    .map((c) => `<i style="background:${esc(c)}"></i>`).join("");
+  const score = item.score !== undefined
+    ? `<span class="score">${(item.score * 100).toFixed(0)}</span>` : "";
+  return `<div class="card">
+    <div class="thumbwrap">
+      <img loading="lazy" src="/thumb/${encodeURIComponent(item.thumb)}" alt="">
+      ${score}
+      ${item.kind === "team" ? '<span class="badge">Team</span>' : ""}
+    </div>
+    <div class="meta">
+      <div class="car">${esc(item.car_name)}</div>
+      <div class="sub"><span>#${esc(item.owner_id)}</span><span>${esc(item.car_class)}</span></div>
+      <div class="swatches">${swatches}</div>
+      <div class="cardacts">
+        <button data-similar="${esc(item.id)}">Similar</button>
+        <button data-reveal="${esc(item.id)}">Reveal</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function render(items, note) {
+  $("status").innerHTML = note || "";
+  if (!items.length) {
+    $("grid").innerHTML = `<div class="empty" style="grid-column:1/-1">
+      <h3>Nothing matched</h3><div>Try a looser description, or clear the filters.</div></div>`;
+    return;
+  }
+  $("grid").innerHTML = items.map(card).join("");
+}
+
+async function search() {
+  const q = $("q").value.trim();
+  state.mode = q ? "search" : "browse";
+  state.source = null;
+  $("status").textContent = q ? `Searching for “${q}”…` : "Loading…";
+  const res = await fetch("/api/search?" + qs({ q, limit: 120 }));
+  const data = await res.json();
+  render(data.results, q
+    ? `<b>${data.results.length}</b> results for “${esc(q)}” · ranked by visual similarity`
+    : `<b>${data.results.length}</b> liveries`);
+}
+
+async function similar(id) {
+  state.mode = "similar"; state.source = id;
+  $("status").textContent = "Finding similar liveries…";
+  const data = await (await fetch("/api/similar?" + qs({ id, limit: 120 }))).json();
+  if (data.error) return render([], esc(data.error));
+  render(data.results, `<b>${data.results.length}</b> liveries visually similar to <b>${esc(id)}</b>`);
+}
+
+async function duplicates() {
+  $("status").textContent = "Scanning for near-identical liveries…";
+  const data = await (await fetch("/api/duplicates")).json();
+  if (!data.clusters.length) return render([], "No duplicates found.");
+  $("status").innerHTML =
+    `<b>${data.cluster_count}</b> duplicate clusters · <b>${data.redundant_files}</b> redundant files`;
+  $("grid").innerHTML = data.clusters.map((group, i) =>
+    `<div class="dupgroup" style="grid-column:1/-1">
+       <h4>Cluster ${i + 1} — ${group.length} near-identical copies</h4>
+       <div class="grid">${group.map(card).join("")}</div>
+     </div>`).join("");
+}
+
+document.addEventListener("click", (e) => {
+  const sim = e.target.closest("[data-similar]");
+  if (sim) return similar(sim.dataset.similar);
+  const rev = e.target.closest("[data-reveal]");
+  if (rev) return fetch("/api/reveal?id=" + encodeURIComponent(rev.dataset.reveal));
+  const chip = e.target.closest(".chip[data-kind]");
+  if (chip) {
+    state.kind = chip.dataset.kind;
+    document.querySelectorAll(".chip[data-kind]").forEach((c) => c.classList.toggle("on", c === chip));
+    return state.mode === "similar" ? similar(state.source) : search();
+  }
+  const ex = e.target.closest(".chip[data-example]");
+  if (ex) { $("q").value = ex.dataset.example; search(); }
+});
+
+$("go").onclick = search;
+$("dupes").onclick = duplicates;
+$("q").addEventListener("keydown", (e) => { if (e.key === "Enter") search(); });
+for (const sel of ["car", "class"]) {
+  $(sel).onchange = () => { state[sel] = $(sel).value; search(); };
+}
+
+(async function init() {
+  $("examples").insertAdjacentHTML("beforeend", EXAMPLES
+    .map((x) => `<span class="chip" data-example="${esc(x)}">${esc(x)}</span>`).join(""));
+  document.querySelector('.chip[data-kind=""]').classList.add("on");
+
+  const f = await (await fetch("/api/facets")).json();
+  $("count").textContent = `${f.total} liveries · ${f.cars.length} cars · ${f.model}`;
+  $("class").insertAdjacentHTML("beforeend", f.classes
+    .map((c) => `<option value="${esc(c.name)}">${esc(c.name)} (${c.count})</option>`).join(""));
+  $("car").insertAdjacentHTML("beforeend", f.cars
+    .map((c) => `<option value="${esc(c.dir)}">${esc(c.name)} (${c.count})</option>`).join(""));
+  search();
+})();
+</script>
+</body>
+</html>
