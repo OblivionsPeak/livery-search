@@ -21,6 +21,7 @@ re-run costs nothing. Discovery uses /showroom, which robots.txt permits.
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 import urllib.error
@@ -37,7 +38,15 @@ SHOWROOM_INDEX = "https://www.tradingpaints.com/showroom"
 SHOWROOM_JSON = "https://www.tradingpaints.com/js/showroom.php"
 ASSET_BASE = "https://showroom-assets.tradingpaints.gg/compressed"
 
-USER_AGENT = "livery-search/0.1 (personal livery indexer; contact: rdavenport1983@gmail.com)"
+# A crawler should say who it is and how to reach the operator. Set LIVERY_SEARCH_CONTACT
+# to your own email before crawling — the default deliberately carries no address, since
+# an unattributed crawler is worse than a slow one.
+_CONTACT = os.environ.get("LIVERY_SEARCH_CONTACT", "").strip()
+USER_AGENT = (
+    f"livery-search/0.1 (personal livery indexer; contact: {_CONTACT})"
+    if _CONTACT else
+    "livery-search/0.1 (personal livery indexer; set LIVERY_SEARCH_CONTACT)"
+)
 PAGE_SIZE = 24            # fixed by the endpoint
 DEFAULT_DELAY = 2.0       # seconds between requests; do not lower this
 MAX_RETRIES = 3
